@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Educativo - Raíces Griegas y Sinónimos</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #ffe8d6;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+  #game-container {
+    max-width: 600px;
+    margin: auto;
+    background: #fff3e6;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  }
+  #character {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin-bottom: 10px;
+    background-size: cover;
+    background-position: center;
+  }
+  #dialogue {
+    background: #fff;
+    padding: 10px;
+    border-radius: 10px;
+    min-height: 60px;
+    margin-bottom: 15px;
+    border: 2px solid #e69500;
+  }
+  .option {
+    display: block;
+    margin: 8px auto;
+    padding: 10px;
+    width: 80%;
+    background: #f4a261;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .option:hover {
+    background: #e76f51;
+  }
+  #score {
+    margin-top: 15px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div id="character"></div>
+  <div id="dialogue">¡Hola! Soy tu guía. ¿Listo para aprender raíces griegas y sinónimos?</div>
+  <div id="question"></div>
+  <div id="options"></div>
+  <div id="score">Puntuación: 0</div>
+</div>
+
+<script>
+const character = document.getElementById("character");
+const dialogue = document.getElementById("dialogue");
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const scoreElem = document.getElementById("score");
+
+let score = 0;
+let currentQuestion = 0;
+let confirmStep = false;
+let selectedAnswer = null;
+
+// Personaje (usaremos emojis de momento, pero puedes cambiar por imágenes reales)
+const characterFaces = {
+  normal: "https://i.imgur.com/NrZpJFt.png", // cara normal
+  angry: "https://i.imgur.com/8vQeYlQ.png",  // enojada
+  scared: "https://i.imgur.com/n8gT1Eh.png"  // asustada
+};
+
+// Banco de preguntas
+const questions = [
+  {
+    question: "¿Qué significa la raíz griega 'bio'?",
+    options: ["Vida", "Tierra", "Agua"],
+    answer: 0,
+    meaning: "'Bio' viene del griego y significa 'vida'."
+  },
+  {
+    question: "Sinónimo de 'rápido':",
+    options: ["Veloz", "Lento", "Pesado"],
+    answer: 0,
+    meaning: "'Veloz' significa lo mismo que 'rápido'."
+  },
+  {
+    question: "Antónimo de 'oscuro':",
+    options: ["Negro", "Brillante", "Sombrío"],
+    answer: 1,
+    meaning: "'Brillante' es lo contrario de 'oscuro'."
+  },
+  {
+    question: "¿Qué significa la raíz griega 'geo'?",
+    options: ["Tierra", "Fuego", "Aire"],
+    answer: 0,
+    meaning: "'Geo' viene del griego y significa 'tierra'."
+  }
+];
+
+function showQuestion() {
+  confirmStep = false;
+  selectedAnswer = null;
+  const q = questions[currentQuestion];
+  questionElem.textContent = q.question;
+  optionsElem.innerHTML = "";
+  q.options.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.className = "option";
+    btn.onclick = () => handleOption(index);
+    optionsElem.appendChild(btn);
+  });
+  character.style.backgroundImage = url(${characterFaces.normal});
+  dialogue.textContent = "Elige tu respuesta...";
+}
+
+function handleOption(index) {
+  if (!confirmStep) {
+    selectedAnswer = index;
+    dialogue.textContent = "¿Estás seguro?";
+    confirmStep = true;
+  } else {
+    checkAnswer(index);
+  }
+}
+
+function checkAnswer(index) {
+  const q = questions[currentQuestion];
+  if (index === q.answer) {
+    score++;
+    character.style.backgroundImage = url(${characterFaces.scared});
+    dialogue.textContent = "¡Correcto!... o tal vez no 😏";
+  } else {
+    character.style.backgroundImage = url(${characterFaces.angry});
+    dialogue.textContent = "¡Incorrecto! " + q.meaning;
+  }
+  scoreElem.textContent = "Puntuación: " + score;
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+    } else {
+      dialogue.textContent = "Juego terminado. Tu puntuación: " + score;
+      questionElem.textContent = "";
+      optionsElem.innerHTML = "";
+    }
+  }, 2000);
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
